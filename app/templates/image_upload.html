@@ -41,6 +41,75 @@ function showToast(message, type) {
     document.querySelector('.flash-container')?.appendChild(toast);
     setTimeout(() => toast.remove(), 3000);
 }
+
+// ── AJAX image upload (no page navigation, no body-stream replay) ──
+// Using fetch() + FormData instead of form.submit() avoids Safari's
+// "request body stream exhausted" (NSURLErrorDomain:-1021) error.
+function uploadImage(slot, file) {
+    const status = document.getElementById(slot + 'Status');
+    if (status) status.textContent = 'Uploading…';
+
+    const formData = new FormData();
+    formData.append(slot, file);
+    const csrf = document.querySelector('[name=csrf_token]')?.value || '';
+    if (csrf) formData.append('csrf_token', csrf);
+
+    return fetch('{{ url_for("image_upload_page") }}', {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        if (response.ok) {
+            if (status) status.textContent = 'Uploaded successfully.';
+            return true;
+        }
+        throw new Error('HTTP ' + response.status);
+    })
+    .catch(err => {
+        if (status) status.textContent = 'Upload failed: ' + err.message;
+        return false;
+    });
+}
+
+function handleSlotFileSelect(slot) {
+    const fileInput = document.getElementById(slot + 'File');
+    const status = document.getElementById(slot + 'Status');
+    if (!fileInput || !fileInput.files.length) {
+        if (status) status.textContent = '';
+        return;
+    }
+    const file = fileInput.files[0];
+    uploadImage(slot, file).then(ok => {
+        if (ok) location.reload();
+    });
+}
+
+function handleMultipleFiles(slot) {
+    const fileInput = document.getElementById(slot);
+    const status = document.getElementById(slot + 'Status');
+    if (!fileInput || !fileInput.files.length) {
+        if (status) status.textContent = '';
+        return;
+    }
+    const files = Array.from(fileInput.files);
+    let uploaded = 0;
+
+    function uploadNext() {
+        if (uploaded >= files.length) {
+            status.textContent = 'All uploaded.';
+            location.reload();
+            return;
+        }
+        status.textContent = `Uploading ${uploaded + 1} of ${files.length}…`;
+        uploadImage(slot, files[uploaded]).then(() => {
+            uploaded++;
+            uploadNext();
+        });
+    }
+
+    uploadNext();
+}
 </script>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -63,10 +132,11 @@ function showToast(message, type) {
             Cover Image
         </button>
         <div id="coverImageSection" class="accordion-body">
-            <form method="POST" enctype="multipart/form-data">
+            <form id="coverImageForm" enctype="multipart/form-data" onsubmit="return false;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="file" name="cover_image" accept="image/*" onchange="this.form.submit()">
+                <input type="file" name="cover_image" accept="image/*" id="coverImageFile" onchange="handleSlotFileSelect('cover_image')">
             </form>
+            <div id="cover_imageStatus" class="upload-status"></div>
             {% if uploaded_images and uploaded_images.get('cover_image.jpg') %}
             <div class="slot-preview">
                 <img src="{{ uploaded_images['cover_image.jpg'] }}" alt="Cover Image" class="slot-preview-img" />
@@ -86,10 +156,11 @@ function showToast(message, type) {
             CGI Render / CAD
         </button>
         <div id="cgiImageSection" class="accordion-body">
-            <form method="POST" enctype="multipart/form-data">
+            <form id="cgiImageForm" enctype="multipart/form-data" onsubmit="return false;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="file" name="cgi_image" accept="image/*" onchange="this.form.submit()">
+                <input type="file" name="cgi_image" accept="image/*" id="cgiImageFile" onchange="handleSlotFileSelect('cgi_image')">
             </form>
+            <div id="cgi_imageStatus" class="upload-status"></div>
             {% if uploaded_images and uploaded_images.get('cgi_image.jpg') %}
             <div class="slot-preview">
                 <img src="{{ uploaded_images['cgi_image.jpg'] }}" alt="CGI Image" class="slot-preview-img" />
@@ -109,10 +180,11 @@ function showToast(message, type) {
             Floorplan
         </button>
         <div id="floorplanImageSection" class="accordion-body">
-            <form method="POST" enctype="multipart/form-data">
+            <form id="floorplanImageForm" enctype="multipart/form-data" onsubmit="return false;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="file" name="floorplan_image" accept="image/*" onchange="this.form.submit()">
+                <input type="file" name="floorplan_image" accept="image/*" id="floorplanImageFile" onchange="handleSlotFileSelect('floorplan_image')">
             </form>
+            <div id="floorplan_imageStatus" class="upload-status"></div>
             {% if uploaded_images and uploaded_images.get('floorplan_image.jpg') %}
             <div class="slot-preview">
                 <img src="{{ uploaded_images['floorplan_image.jpg'] }}" alt="Floorplan" class="slot-preview-img" />
@@ -133,7 +205,7 @@ function showToast(message, type) {
         </button>
         <div id="siteImagesSection" class="accordion-body{% if open_accordion == 'siteImagesSection' %} active{% endif %}">
 
-            <form method="POST" enctype="multipart/form-data">
+            <form id="siteImagesForm" enctype="multipart/form-data" onsubmit="return false;">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="open_accordion" value="siteImagesSection">
                 <div class="form-group upload-wrapper">
@@ -147,11 +219,12 @@ function showToast(message, type) {
                             multiple
                             hidden
                             required
-                            onchange="this.form.submit()"
+                            onchange="handleMultipleFiles('site_images')"
                         >
                     </label>
                 </div>
             </form>
+            <div id="site_imagesStatus" class="upload-status"></div>
 
             <form method="POST" action="{{ url_for('image_upload_page') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
