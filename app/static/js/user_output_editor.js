@@ -1337,6 +1337,9 @@ const IMAGE_FRAMES = [
     document.getElementById('loadModal').style.display = 'flex';
     loadQuotesList();
     loadThemesList();
+    // Auto-select the Themes tab so saved themes are visible immediately
+    const themesTab = document.querySelector('#loadTabs .tab-btn[data-tab="themes"]');
+    if (themesTab) themesTab.click();
   }
 
   async function loadQuotesList() {
