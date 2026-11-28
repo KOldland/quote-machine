@@ -348,6 +348,7 @@ def get_theme_by_name_route(name):
     return jsonify({'success': False, 'error': 'Theme not found'}), 404
 
 
+@csrf.exempt
 @quote_editor_bp.route('/quote_editor/themes', methods=['POST'])
 def save_theme_route():
     """Save a theme from the current quote's block formatting.

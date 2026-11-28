@@ -36,6 +36,42 @@ SCENARIO_PRESETS = {
 }
 
 
+# Default document styles seeded into every newly created output template so
+# that FORM-mode previews (partials/form_preview.html) can map theme typography
+# onto their preview classes even before an admin has saved a custom theme.
+DEFAULT_DOCUMENT_STYLES = {
+    "font_family": "Arial, sans-serif",
+    "font_size_base": 16,
+    "header_font_size": 10,
+    "footer_font_size": 8,
+    "page_size": "A4",
+    "typography": {
+        "h1": {"family": "", "weight": "", "size": 24, "bold": False, "italic": False, "underline": False, "color": ""},
+        "h2": {"family": "Arial, sans-serif", "weight": "500", "size": 20, "bold": False, "italic": False, "underline": False, "color": "#8a0000"},
+        "h3": {"family": "", "weight": "", "size": 18, "bold": False, "italic": False, "underline": False, "color": ""},
+        "para": {"family": "Arial, sans-serif", "weight": "300", "size": 12, "bold": False, "italic": False, "underline": False, "color": "#000000"},
+        "notes": {"family": "Arial, sans-serif", "weight": "400", "size": 14, "bold": False, "italic": False, "underline": False, "color": "#000000"},
+        "guide": {"family": "", "weight": "", "size": 14, "bold": False, "italic": False, "underline": False, "color": ""},
+        "guidance": {"family": "Arial, sans-serif", "weight": "300", "size": 8, "bold": False, "italic": True, "underline": False, "color": "#0081b8"},
+    },
+    "tables": {
+        "border": "1px solid #ccc",
+        "header_bg": "#f5f5f5",
+        "row_bg": "#ffffff",
+        "alt_row_bg": "#fafafa",
+        "font_size": 14,
+    },
+    "images": {
+        "frame": "none",
+        "shadow": False,
+    },
+    "links": {
+        "color": "#0d6efd",
+        "underline": True,
+    },
+}
+
+
 def _default_db_path() -> Path:
     here = Path(__file__).resolve().parent
     override = os.getenv("QM_TEMPLATE_DB_PATH", "").strip()
@@ -2107,10 +2143,10 @@ def create_default_output_template(form_key: str, db_path: Optional[Path] = None
         cur = conn.execute(
             """
             INSERT INTO output_templates
-                (form_template_id, name, sections_json, is_default)
-            VALUES (?, ?, ?, 1)
+                (form_template_id, name, sections_json, css_json, is_default)
+            VALUES (?, ?, ?, ?, 1)
             """,
-            (ft_id, "Default", json.dumps(DEFAULT_OUTPUT_SECTIONS))
+            (ft_id, "Default", json.dumps(DEFAULT_OUTPUT_SECTIONS), json.dumps(DEFAULT_DOCUMENT_STYLES))
         )
         conn.commit()
         return {"template_id": cur.lastrowid, "action": "created"}

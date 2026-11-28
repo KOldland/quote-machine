@@ -15,6 +15,7 @@ SYSTEM_FONTS = {
     'Arial', 'Helvetica', 'Times New Roman', 'Georgia', 'Courier New',
     'Verdana', 'Trebuchet MS', 'Palatino', 'Garamond', 'Comic Sans MS',
     'Impact', 'Lucida Sans', 'Tahoma', 'Geneva', 'Segoe UI',
+    'Century Gothic',
 }
 
 GOOGLE_FONTS = [

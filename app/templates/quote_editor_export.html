@@ -6,7 +6,7 @@
   {% if document_styles %}
     {% set font_family = document_styles.get('font_family', 'Arial, sans-serif') %}
     {% set primary_font = font_family.split(',')[0].strip().strip('"').strip("'") %}
-    {% if primary_font.lower() not in ('arial', 'helvetica', 'times new roman', 'georgia', 'courier new', 'verdana', 'trebuchet ms', 'palatino', 'garamond', 'comic sans ms', 'impact', 'lucida sans', 'tahoma', 'geneva', 'segoe ui') %}
+    {% if primary_font.lower() not in ('arial', 'helvetica', 'times new roman', 'georgia', 'courier new', 'verdana', 'trebuchet ms', 'palatino', 'garamond', 'comic sans ms', 'impact', 'lucida sans', 'tahoma', 'geneva', 'segoe ui', 'century gothic') %}
       <link href="https://fonts.googleapis.com/css2?family={{ primary_font.replace(' ', '+') }}" rel="stylesheet">
     {% endif %}
   {% endif %}

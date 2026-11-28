@@ -115,6 +115,7 @@ const FONT_FAMILIES = [
   { value: 'Georgia, serif', label: 'Georgia' },
   { value: 'Courier New, monospace', label: 'Courier New' },
   { value: 'Verdana, sans-serif', label: 'Verdana' },
+  { value: 'Century Gothic, sans-serif', label: 'Century Gothic' },
   { value: 'Roboto, sans-serif', label: 'Roboto (Google)' },
   { value: 'Open Sans, sans-serif', label: 'Open Sans (Google)' },
   { value: 'Lora, serif', label: 'Lora (Google)' },
@@ -2270,7 +2271,7 @@ const IMAGE_FRAMES = [
     document.getElementById('previewToolbarBtn').addEventListener('click', openPreviewModal);
     document.getElementById('sidebarThemeBtn').addEventListener('click', openStylesModal);
     document.getElementById('sidebarExportBtn').addEventListener('click', openExportModal);
-    document.getElementById('sidebarSaveLoadBtn').addEventListener('click', openSaveLoadModal);
+    document.getElementById('sidebarSaveLoadBtn').addEventListener('click', openLoadModal);
     document.getElementById('confirmSaveAsQuoteBtn').addEventListener('click', confirmSaveAsQuote);
     document.getElementById('saveAsThemeBtn').addEventListener('click', openSaveAsThemeModal);
     document.getElementById('closeSaveAsQuoteModal').addEventListener('click', () => {
