@@ -725,6 +725,16 @@ def create_quote():
     return jsonify({'success': True, 'quote': quote}), 201
 
 
+@quote_editor_bp.route('/quote_editor/quotes/<int:quote_id>', methods=['GET'])
+def get_quote_route(quote_id):
+    """Return a single saved quote (used by auto-save refresh + polling)."""
+    form_key = session.get('template_key')
+    quote = get_saved_quote(quote_id, form_key)
+    if not quote:
+        return jsonify({'success': False, 'error': 'Quote not found'}), 404
+    return jsonify({'success': True, 'quote': quote})
+
+
 @csrf.exempt
 @quote_editor_bp.route('/quote_editor/quotes/<int:quote_id>', methods=['DELETE'])
 def delete_quote_route(quote_id):
@@ -1205,7 +1215,7 @@ def list_themes():
 
 
 @quote_editor_bp.route('/quote_editor/themes/<path:theme_name>', methods=['GET'])
-def get_theme(theme_name):
+def get_theme_file(theme_name):
     theme_dir = os.path.join(current_app.root_path, 'themes')
     filename = f"{theme_name.replace(' ', '_').lower()}.json"
     path = os.path.join(theme_dir, filename)

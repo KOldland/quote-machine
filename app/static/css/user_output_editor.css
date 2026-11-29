@@ -745,6 +745,11 @@
   background: #fff;
   cursor: pointer;
   font-size: 0.85rem;
+  transition: background 0.15s, border-color 0.15s;
+}
+.quote-list-item button:hover:not(.delete) {
+  background: #f0f4f8;
+  border-color: #9db2c8;
 }
 
 .quote-list-item button.delete {

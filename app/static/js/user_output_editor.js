@@ -3067,7 +3067,6 @@ window.deleteQuote = deleteQuote;
 window.renameQuote = renameQuote;
 window.toggleAccordion = toggleAccordion;
 
-})();
 
 // Handle visibility and focus events to check for quote updates
 function handleVisibilityChange() {
@@ -3282,16 +3281,4 @@ async function checkForQuoteUpdates() {
     console.debug('Error checking for quote updates:', err);
   }
 }
-
-// Handle visibility and focus events to check for quote updates
-function handleVisibilityChange() {
-  if (document.visibilityState === 'visible') {
-    // Tab became visible, check for quote updates
-    checkForQuoteUpdates();
-  }
-}
-
-function handleFocus() {
-  // Window gained focus, check for quote updates
-  checkForQuoteUpdates();
-}
+})();
