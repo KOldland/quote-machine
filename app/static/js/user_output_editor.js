@@ -271,6 +271,26 @@ const IMAGE_FRAMES = [
     saveStatusEl.className = 'save-status' + (type ? ' ' + type : '');
   }
 
+  function showToast(text, type, duration) {
+    const container = document.getElementById('toastContainer');
+    const successEl = document.getElementById('toastSuccess');
+    const errorEl = document.getElementById('toastError');
+    const el = type === 'error' ? errorEl : successEl;
+    if (!el) return;
+    el.textContent = text;
+    el.style.opacity = '1';
+    el.style.transition = 'opacity .3s';
+    if (el._timeout) clearTimeout(el._timeout);
+    const ms = duration || 3000;
+    el._timeout = setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => {
+        el.textContent = type === 'error' ? '✗' : '✓';
+        el.style.opacity = '1';
+      }, 300);
+    }, ms);
+  }
+
   function undo() {
     if (historyIndex <= 0) return;
     historyIndex--;
@@ -2365,7 +2385,7 @@ function selectQuoteToOverwrite(quoteId, quoteName) {
 
 function saveAsSelected() {
   if (!quoteToOverwriteId) {
-    alert('Please select a quote to overwrite.');
+    showToast('Please select a quote to overwrite.', 'error');
     return;
   }
   if (!confirm('Overwrite "' + quoteToOverwriteName + '" with current state?')) return;
@@ -2375,7 +2395,7 @@ function saveAsSelected() {
 function saveAsNewModal() {
   const name = document.getElementById('save_as_new_name').value.trim();
   if (!name) {
-    alert('Please enter a name for the new quote.');
+    showToast('Please enter a name for the new quote.', 'error');
     return;
   }
   saveQuoteWithName(name, null);
@@ -2411,18 +2431,20 @@ function saveQuoteWithName(name, quoteId) {
   })
   .then(data => {
     if (data.success) {
-      alert('Saved successfully');
+      setSaveStatus('Saved', 'success');
+      showToast('Quote saved successfully');
       closeSaveLoadModal();
     } else {
-      alert('Save failed: ' + (data.error || 'unknown'));
+      setSaveStatus('Save failed', 'error');
+      showToast('Save failed: ' + (data.error || 'unknown'), 'error');
     }
   })
   .catch(error => {
     console.error('Save error:', error);
-    alert('Save failed. Please check server logs.');
+    setSaveStatus('Save failed', 'error');
+    showToast('Save failed. Please check server logs.', 'error');
   });
 }
-
 function renameQuote(quoteId) {
   const newName = prompt('Enter new name for this quote:', '');
   if (newName && newName.trim()) {
@@ -2441,12 +2463,13 @@ function loadQuote(quoteId) {
       // Refresh the UI
       renderBlocks();
       closeSaveLoadModal();
+      showToast('Quote loaded successfully', 'success');
     } else {
-      alert('Load failed: ' + (data.error || 'unknown'));
+      showToast('Load failed: ' + (data.error || 'unknown'), 'error');
     }
   })
   .catch(error => {
-    alert('Load failed');
+    showToast('Load failed', 'error');
   });
 }
 
@@ -2465,15 +2488,15 @@ function deleteQuote(quoteId) {
   })
   .then(data => {
     if (data.success) {
-      alert('Quote deleted');
+      showToast('Quote deleted', 'success');
       loadSavedQuotesList();
     } else {
-      alert('Delete failed: ' + (data.error || 'unknown'));
+      showToast('Delete failed: ' + (data.error || 'unknown'), 'error');
     }
   })
   .catch(error => {
     console.error('Delete error:', error);
-    alert('Delete failed. Please check server logs.');
+    showToast('Delete failed. Please check server logs.', 'error');
   });
 }
 
@@ -2497,8 +2520,8 @@ function loadSavedQuotesList() {
   });
 }
 
-// Initialize the load list when modal opens
 document.getElementById('saveLoadModal').addEventListener('shown.bs.modal', loadSavedQuotesList);
+
 function initContextMenu() {
     const existingMenu = document.getElementById('blockContextMenu');
     if (existingMenu) existingMenu.remove();
