@@ -2382,6 +2382,47 @@ function saveQuoteModal() {
   saveQuoteWithName('Untitled Quote', null);
 }
 
+function saveLoadFormSubmit(event) {
+  event.preventDefault();
+  const name = document.getElementById('save_name').value.trim();
+  if (!name) {
+    showToast('Please enter a name for the saved state.', 'error');
+    return;
+  }
+  const formData = new FormData();
+  formData.append('action', 'save');
+  formData.append('save_name', name);
+  fetch('/save-load', {
+    method: 'POST',
+    body: formData,
+    headers: {
+      'X-CSRFToken': getCsrfToken(),
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  }).then(response => {
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      return response.json();
+    }
+    return response.text().then(text => {
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('Unexpected server response (not JSON)');
+      }
+    });
+  }).then(data => {
+    if (data.success) {
+      showToast('Saved', 'success');
+      document.getElementById('saveLoadModal').style.display = 'none';
+    } else {
+      showToast('Save failed: ' + (data.error || 'unknown'), 'error');
+    }
+  }).catch(function() {
+    showToast('Save failed. Please check server logs.', 'error');
+  });
+}
+
 function selectQuoteToOverwrite(quoteId, quoteName) {
   quoteToOverwriteId = quoteId;
   quoteToOverwriteName = quoteName;
@@ -3107,6 +3148,7 @@ window.selectQuoteToOverwrite = selectQuoteToOverwrite;
 window.saveAsSelected = saveAsSelected;
 window.saveAsNewModal = saveAsNewModal;
 window.saveQuoteWithName = saveQuoteWithName;
+window.saveLoadFormSubmit = saveLoadFormSubmit;
 window.deleteQuote = deleteQuote;
 window.renameQuote = renameQuote;
 window.toggleAccordion = toggleAccordion;

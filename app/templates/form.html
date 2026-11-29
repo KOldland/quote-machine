@@ -160,6 +160,8 @@
                     <button type="button" class="btn btn-sidebar"
                             onclick="window.location.href='{{ url_for('review') }}'">Review</button>
                     <button type="button" class="btn btn-sidebar"
+                            style="width:100%;text-align:left;"
+                            id="sidebarSaveLoadBtn"
                             onclick="openSaveLoadModal()">Save/Load</button>
                     <button type="button" class="btn btn-sidebar"
                             style="width:100%;text-align:left;background:#6d0b0b;color:#fff;border:1px solid #6d0b0b;"
@@ -177,7 +179,7 @@
         </form>
     </div>
 
-<div id="saveLoadModal" class="modal" style="display:none;">
+<div id="saveLoadModal" class="modal save-load-wide" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:2000;align-items:center;justify-content:center;">
   <div class="modal-content">
     <h3>Save / Load</h3>
     <div class="accordion-section">
