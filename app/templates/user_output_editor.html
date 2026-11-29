@@ -85,6 +85,41 @@
 {% block styles %}
 {{ super() }}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/user_output_editor.css') }}?v={{ static_version }}">
+{% if theme_styles %}
+<style>
+{% macro typo_css(selector, typo) %}
+{% if typo %}
+{{ selector }} {
+{%- if typo.get('family') %}font-family: {{ typo.family }};{% endif %}
+{%- if typo.get('size') %}font-size: {{ typo.size }}px;{% endif %}
+{%- if typo.get('weight') %}font-weight: {{ typo.weight }};{% endif %}
+{%- if typo.get('bold') %}font-weight: bold;{% endif %}
+{%- if typo.get('italic') %}font-style: italic;{% endif %}
+{%- if typo.get('underline') %}text-decoration: underline;{% endif %}
+{%- if typo.get('color') %}color: {{ typo.color }};{% endif %}
+}
+{% endif %}
+{% endmacro %}
+{% set typo = theme_styles.get('typography', {}) %}
+{{ typo_css('.editor-block[data-block-type=\"category_title\"] h2', typo.get('h2')) }}
+{{ typo_css('.editor-block[data-block-type=\"page_heading\"] h1', typo.get('h2')) }}
+{{ typo_css('.editor-block[data-block-type=\"notes\"] .editor-block__content', typo.get('notes')) }}
+{{ typo_css('.editor-block[data-block-type=\"guidance\"] .editor-block__content', typo.get('guidance', typo.get('guide'))) }}
+{{ typo_css('.editor-block[data-block-type=\"form_question\"] .editor-block__content', typo.get('para')) }}
+{% set ff = theme_styles.get('font_family') %}
+{% set fs = theme_styles.get('font_size_base') %}
+{% if ff or fs %}
+.editor-block__content {
+{%- if ff %}font-family: {{ ff }};{% endif %}
+{%- if fs %}font-size: {{ fs }}px;{% endif %}
+}
+{% endif %}
+{% set lnk = theme_styles.get('links') %}
+{% if lnk and lnk.get('color') %}
+a { color: {{ lnk.color }}; text-decoration: {{ 'underline' if lnk.get('underline', True) else 'none' }}; }
+{% endif %}
+</style>
+{% endif %}
 <script>
   window.__initialPageIndex = {{ initial_page_index | default(0) }};
 </script>
@@ -97,11 +132,6 @@
       <span id="saveStatus" class="save-status"></span>
     </div>
   </header>
-
-  <div id="toastContainer" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none;">
-    <div id="toastSuccess" class="toast toast-success" style="pointer-events:auto;min-width:250px;padding:.75rem 1.25rem;border-radius:6px;background:#d1e7dd;color:#0f5132;border:1px solid #badbcc;box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:0.875rem;transition:opacity .3s;">✓</div>
-    <div id="toastError" class="toast toast-error" style="pointer-events:auto;min-width:250px;padding:.75rem 1.25rem;border-radius:6px;background:#f8d7da;color:#842029;border:1px solid #f5c6cb;box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:0.875rem;transition:opacity .3s;">✗</div>
-  </div>
 
   <div class="editor-body">
     <main class="editor-canvas" id="editorCanvas">

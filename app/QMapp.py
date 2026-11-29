@@ -48,6 +48,7 @@ from template_store import (
     get_line_items_by_codes,
     get_all_pages,
     get_line_items_for_page,
+    get_default_theme_styles,
     get_question_images_for_line_item,
     get_default_theme_styles,
 )
@@ -6744,6 +6745,8 @@ def quote_editor():
     except Exception:
         pass
 
+    theme_styles = get_default_theme_styles(form_key)
+
     return render_template(
         'user_output_editor.html',
         form_key=form_key,
@@ -6753,6 +6756,7 @@ def quote_editor():
         hidden_blocks=hidden_blocks,
         initial_page_index=initial_page_index,
         saved_quotes=saved_quotes,
+        theme_styles=theme_styles,
     )
 
 

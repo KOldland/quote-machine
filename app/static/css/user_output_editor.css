@@ -371,6 +371,43 @@
   font-weight: bold;
 }
 
+/* Bullet-style block (per-block toggle) */
+.editor-block--bullet .editor-block__content {
+  position: relative;
+  padding-left: 24px;
+}
+.editor-block--bullet .editor-block__content::before {
+  content: "\\2022";
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+  font-weight: bold;
+  font-size: 1.2em;
+  line-height: 1.5;
+}
+
+/* Category title as a left side header (e.g. "WORK SUMMARY") */
+.editor-block--category-side .editor-block__content {
+  position: relative;
+  padding-left: 110px;
+  min-height: 24px;
+}
+.editor-block--category-side .category-side-title {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  color: #b91c1c;
+  font-weight: 800;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  white-space: nowrap;
+  padding-right: 14px;
+  border-right: 1px solid #e2e8f0;
+}
+
 .editor-list-group .editor-block {
   margin-top: 0 !important;
   margin-bottom: 0 !important;

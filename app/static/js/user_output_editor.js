@@ -163,15 +163,15 @@ const IMAGE_FRAMES = [
    function getDefaultSettings(type) {
     switch (type) {
       case 'page_title':
-        return { margin_top: 0, margin_bottom: 0, padding: 0, alignment: 'left', font_size: 16, hidden: false };
+        return { margin_top: 0, margin_bottom: 0, padding: 0, alignment: 'left', font_size: 16, hidden: false, bullet: false };
       case 'page_heading':
-        return { margin_top: 10, margin_bottom: 10, padding: 12, alignment: 'left', font_size: 24 };
+        return { margin_top: 10, margin_bottom: 10, padding: 12, alignment: 'left', font_size: 24, bullet: false };
       case 'category_title':
-        return { margin_top: 5, margin_bottom: 5, padding: 12, alignment: 'left', font_size: 20 };
+        return { margin_top: 5, margin_bottom: 5, padding: 12, alignment: 'left', font_size: 20, bullet: false };
       case 'form_question':
-        return { margin_top: 2, margin_bottom: 2, padding: 12, alignment: 'left', font_size: 16 };
+        return { margin_top: 2, margin_bottom: 2, padding: 12, alignment: 'left', font_size: 16, bullet: false };
       default:
-        return { margin_top: 8, margin_bottom: 8, padding: 12, alignment: 'left', font_size: 16 };
+        return { margin_top: 8, margin_bottom: 8, padding: 12, alignment: 'left', font_size: 16, bullet: false };
     }
   }
 
@@ -272,22 +272,32 @@ const IMAGE_FRAMES = [
   }
 
   function showToast(text, type, duration) {
-    const container = document.getElementById('toastContainer');
-    const successEl = document.getElementById('toastSuccess');
-    const errorEl = document.getElementById('toastError');
-    const el = type === 'error' ? errorEl : successEl;
-    if (!el) return;
+    const el = document.createElement('div');
+    el.className = 'quote-toast';
     el.textContent = text;
+    el.style.position = 'fixed';
+    el.style.bottom = '24px';
+    el.style.left = '50%';
+    el.style.transform = 'translateX(-50%)';
+    el.style.zIndex = '9999';
+    el.style.padding = '0.9rem 1.4rem';
+    el.style.borderRadius = '6px';
+    el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.18)';
+    el.style.fontSize = '0.9rem';
+    el.style.fontWeight = '600';
+    el.style.letterSpacing = '0.3px';
+    el.style.color = type === 'error' ? '#842029' : '#0f5132';
+    el.style.background = type === 'error' ? '#f8d7da' : '#d1e7dd';
+    el.style.border = '1px solid ' + (type === 'error' ? '#f5c2c7' : '#badbcc');
+    el.style.transition = 'opacity .3s ease, transform .3s ease';
     el.style.opacity = '1';
-    el.style.transition = 'opacity .3s';
-    if (el._timeout) clearTimeout(el._timeout);
+    el.style.pointerEvents = 'auto';
+    document.body.appendChild(el);
     const ms = duration || 3000;
-    el._timeout = setTimeout(() => {
+    setTimeout(() => {
       el.style.opacity = '0';
-      setTimeout(() => {
-        el.textContent = type === 'error' ? '✗' : '✓';
-        el.style.opacity = '1';
-      }, 300);
+      el.style.transform = 'translateX(-50%) translateY(10px)';
+      setTimeout(() => el.remove(), 300);
     }, ms);
   }
 
@@ -491,8 +501,9 @@ const IMAGE_FRAMES = [
       contentHtml = `<h1>${escapeHtml(snapshot.title || '')}</h1>`;
       isEditable = 'true';
     } else if (block.type === 'category_title') {
-      contentHtml = `<h2>${escapeHtml(snapshot.title || '')}</h2>`;
+      contentHtml = `<h2 class="category-side-title">${escapeHtml(snapshot.title || '')}</h2>`;
       isEditable = 'false';
+      wrapper.classList.add('editor-block--category-side');
     } else if (block.type === 'page_break') {
       contentHtml = '<div class="page-break-visual">Page Break</div>';
       isEditable = 'false';
@@ -615,6 +626,12 @@ const IMAGE_FRAMES = [
       el.style.marginBottom = '0px';
       el.style.paddingTop = '0px';
       el.style.paddingBottom = '0px';
+    }
+    // Bullet toggle
+    if (s.bullet) {
+      el.classList.add('editor-block--bullet');
+    } else {
+      el.classList.remove('editor-block--bullet');
     }
   }
 
@@ -2615,6 +2632,10 @@ function initContextMenu() {
           <option value="right" ${settings.alignment === 'right' ? 'selected' : ''}>Right</option>
         </select>
       </label>
+      <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+        <input type="checkbox" data-setting="bullet" ${settings.bullet ? 'checked' : ''}>
+        <span style="font-size:0.85rem;">Bullet style</span>
+      </label>
     `;
 
     if (block.type === 'page_title' || block.type === 'page_heading' || block.type === 'category_title') {
@@ -2661,7 +2682,7 @@ function initContextMenu() {
           } else if (contentEl && block.type === 'page_title') {
             contentEl.innerHTML = '';
           } else if (contentEl && block.type === 'category_title') {
-            contentEl.innerHTML = `<h2>${escapeHtml(input.value)}</h2>`;
+            contentEl.innerHTML = `<h2 class="category-side-title">${escapeHtml(input.value)}</h2>`;
           }
           return;
         }
