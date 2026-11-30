@@ -1,5 +1,10 @@
 {% extends "index.html" %}
 
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/user_output_editor.css') }}?v={{ static_version }}">
+{% endblock %}
+
 {% block sidebar_content %}
     {% if edit_mode %}
         {% import '_builder_macros.html' as builder with context %}
