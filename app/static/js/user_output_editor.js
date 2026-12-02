@@ -1370,6 +1370,9 @@ const IMAGE_FRAMES = [
     }
   }
 
+  // Expose globally so inline onclick handlers can call it
+  window.openLoadModal = openLoadModal;
+
   function openLoadModal() {
     document.getElementById('loadModal').style.display = 'flex';
     loadQuotesList();
