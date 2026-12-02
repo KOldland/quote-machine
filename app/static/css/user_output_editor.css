@@ -1218,7 +1218,7 @@
 }
 
 .preview-header {
-  position: absolute;
+  /* position: absolute removed — let builder_modern.css handle static flow */
 }
 
 .preview-footer {
