@@ -188,58 +188,20 @@ a { color: {{ lnk.color }}; text-decoration: {{ 'underline' if lnk.get('underlin
       </div>
     </div>
 
-<!-- Save / Load Modal (single modal for both) -->
+<!-- Load Modal -->
 <div id="loadModal" class="modal" style="display:none;">
   <div class="modal-content">
-    <h3>Save / Load</h3>
-    <div id="mainTabs">
-      <button class="tab-btn active" data-tab="save">Save</button>
-      <button class="tab-btn" data-tab="load">Load</button>
+    <h3>Load</h3>
+    <div id="loadTabs">
+      <button class="tab-btn active" data-tab="quotes">Saved Quotes</button>
+      <button class="tab-btn" data-tab="themes">Themes</button>
     </div>
-
-    <!-- Save tab -->
-    <div id="saveTab" class="tab-content">
-      <div class="accordion-section">
-        <button type="button" class="accordion-header" onclick="toggleAccordion('saveSection')">Save Current State</button>
-        <div id="saveSection" class="accordion-body">
-          <form method="POST" action="/save-load" onsubmit="return saveLoadFormSubmit(event)">
-            <input type="hidden" name="action" value="save">
-            <div class="mb-3"><label for="save_name" class="form-label">Name</label><input type="text" class="form-control" id="save_name" name="save_name" placeholder="My Quote" required></div>
-            <button type="submit" class="btn btn-primary">Save</button>
-          </form>
-        </div>
-      </div>
-      <div class="accordion-section">
-        <button type="button" class="accordion-header" onclick="toggleAccordion('saveAsSection')">Save As</button>
-        <div id="saveAsSection" class="accordion-body">
-          <div id="saveAsExistingList" class="mb-3">
-            {% if saved_quotes %}<table class="table table-hover"><tbody>{% for quote in saved_quotes %}<tr class="quote-row" data-id="{{ quote.id }}" onclick="selectQuoteToOverwrite({{ quote.id }}, '{{ quote.name | e }}')"><td>{{ quote.name }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="text-muted">No existing saved quotes.</p>{% endif %}</div>
-          </div>
-          <button type="button" class="btn btn-primary mt-5" id="btnConfirmOverwrite" disabled onclick="saveAsSelected()" style="margin-top: 1.5rem;">Save As</button>
-        </div>
-      </div>
-      <div class="accordion-section">
-        <button type="button" class="accordion-header" onclick="toggleAccordion('saveAsNewSection')">Save New</button>
-        <div id="saveAsNewSection" class="accordion-body">
-          <div class="mb-3"><input type="text" class="form-control" id="save_as_new_name" name="save_as_new_name" placeholder="New Quote Name"></div>
-          <button type="button" class="btn btn-primary" onclick="saveAsNewModal()">Save New</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Load tab -->
-    <div id="loadTab" class="tab-content" style="display:none;">
-      <div id="loadTabs">
-        <button class="tab-btn active" data-tab="quotes">Saved Quotes</button>
-        <button class="tab-btn" data-tab="themes">Themes</button>
-      </div>
-      <div id="loadQuotesList" class="tab-content"></div>
-      <div id="loadThemesList" class="tab-content" style="display:none;"></div>
-      <label style="display:flex; align-items:center; gap:8px; margin-top:12px;">
-        <input type="checkbox" id="loadStylesOnlyCheckbox"> Load styles only (keep current content)
-      </label>
-      <button id="closeLoadModal" class="btn btn-secondary" style="margin-top:12px;">Close</button>
-    </div>
+    <div id="loadQuotesList" class="tab-content"></div>
+    <div id="loadThemesList" class="tab-content" style="display:none;"></div>
+    <label style="display:flex; align-items:center; gap:8px; margin-top:12px;">
+      <input type="checkbox" id="loadStylesOnlyCheckbox"> Load styles only (keep current content)
+    </label>
+    <button id="closeLoadModal" class="btn btn-secondary" style="margin-top:12px;">Close</button>
   </div>
 </div>
 
